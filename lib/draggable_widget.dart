@@ -1,15 +1,16 @@
+library;
 
 import 'package:flutter/material.dart';
 
 class DraggableWidget extends StatefulWidget {
   final GlobalKey parentKey;
-  final Widget child;
   final Offset initialOffset;
+  final Widget child;
 
   const DraggableWidget({super.key,
-    required this.child,
-    required this.initialOffset,
     required this.parentKey,
+    required this.initialOffset,
+    required this.child,
   });
 
   @override
@@ -20,22 +21,29 @@ class _DraggableWidgetState extends State<DraggableWidget> {
 
   final GlobalKey _key = GlobalKey();
 
-  bool _isDragging = false;
+
+  late GlobalKey _parentKey;
   late Offset _offset;
+  late Widget _child;
   late Offset _minOffset;
   late Offset _maxOffset;
+  bool _isDragging = false;
+
+
 
   @override
   void initState() {
     super.initState();
+    _parentKey = widget.parentKey;
     _offset = widget.initialOffset;
+    _child = widget.child;
     WidgetsBinding.instance.addPostFrameCallback((_) {_setBoundary(); });
     //Future.delayed(const Duration(seconds: 1),_setBoundary);
   }
 
   void _setBoundary() {
     //final RenderBox parentRenderBox = widget.parentKey.currentState!.context.findRenderObject() as RenderBox;
-    final RenderBox parentRenderBox = widget.parentKey.currentContext?.findRenderObject() as RenderBox;
+    final RenderBox parentRenderBox = _parentKey.currentContext?.findRenderObject() as RenderBox;
     final RenderBox renderBox = _key.currentContext?.findRenderObject() as RenderBox;
 
     try {
@@ -78,6 +86,22 @@ class _DraggableWidgetState extends State<DraggableWidget> {
   }
 
   @override
+  void didUpdateWidget(covariant DraggableWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if(widget.parentKey != oldWidget.parentKey){
+      _setBoundary();
+    }
+    if(widget.initialOffset != oldWidget.initialOffset) {
+      _offset = widget.initialOffset;
+      setState(() {});
+    }
+    if(widget.child != oldWidget.child) {
+      _child = widget.child;
+      setState(() {});
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return AnimatedPositioned(
       duration: const Duration(milliseconds: 1000),
@@ -100,7 +124,7 @@ class _DraggableWidgetState extends State<DraggableWidget> {
         },
         child: Container(
           key: _key,
-          child: widget.child,
+          child: _child,
         ),
       ),
     );
